@@ -5,6 +5,7 @@ from ui import clear_console, countdown, format_hms, pause, print_padded
 WORK_SECONDS = 20 * 60
 PREP_SECONDS = 5
 REST_SECONDS = 12
+AUTO_NEXT_CYCLE_SECONDS = 3
 
 
 def _make_header():
@@ -25,6 +26,30 @@ def _make_header():
         )
 
     return _header
+
+
+def _choose_work_mode() -> str | None:
+    while True:
+        clear_console()
+        print("[<3] CICADA || ВЫБОР РЕЖИМА РАБОТЫ")
+        print("\n[*] 1. Автоматический режим (всё запускается само, время идёт постоянно)")
+        print("[*] 2. Ручной режим (подтверждение через Enter)")
+        print("[*] 3. Назад в главное меню")
+
+        match input("\n[?] Выберите режим (1-3): ").strip():
+            case "1":
+                play_chime("click")
+                return "auto"
+            case "2":
+                play_chime("click")
+                return "manual"
+            case "3":
+                play_chime("click")
+                return None
+            case _:
+                play_chime("error")
+                print("[!] Ошибка значения 0-0")
+                pause()
 
 
 def _run_focus_warmup(reps: int = 10) -> None:
@@ -118,11 +143,18 @@ def _remind_warmup(cycle: int) -> bool:
 
 
 def run_work_session() -> None:
+    mode = _choose_work_mode()
+    if mode is None:
+        return
+
+    is_auto = mode == "auto"
+    mode_label = "АВТО" if is_auto else "РУЧНОЙ"
     cycle = 0
+
     while True:
         cycle += 1
         clear_console()
-        print("[<3] CICADA || РЕЖИМ РАБОТЫ")
+        print(f"[<3] CICADA || РЕЖИМ РАБОТЫ [{mode_label}]")
         print(f"[*] Начало работы.. в цикле {cycle}")
         print("[*] Ctrl+C — сохранить и выйти.\n")
 
@@ -144,8 +176,9 @@ def run_work_session() -> None:
         play_chime("notify")
         print("\n[!] Прошло 20 минут! Отведите взгляд на объект от 6 метров.")
         try:
-            input("[?] Нажмите...")
-            play_chime("click")
+            if not is_auto:
+                input("[?] Нажмите...")
+                play_chime("click")
 
             print()
             countdown(
@@ -167,9 +200,20 @@ def run_work_session() -> None:
             play_chime("done")
             total_breaks = add_eye_break()
             print(f"\n[<3] Отлично! Цилиарная мышца расслабилась. (Разминок сегодня: {total_breaks})")
+
+            if is_auto:
+                print()
+                countdown(
+                    AUTO_NEXT_CYCLE_SECONDS,
+                    "Следующий цикл через",
+                    on_progress=add_work_seconds,
+                    header_fn=_make_header(),
+                )
+                continue
         except KeyboardInterrupt:
-            play_chime("click")
-            print("\n[*] Таймер прерван. Возврат в меню...")
+            play_chime("db_write")
+            worked_now, _ = get_today_stats()
+            print(f"\n[*] Таймер прерван. Время сохранено ({format_hms(worked_now)}).")
             pause()
             return
 

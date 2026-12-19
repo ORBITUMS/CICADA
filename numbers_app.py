@@ -77,6 +77,21 @@ class NumbersStore:
         else:
             print(f"\n[!] Ячейка #{user_num} empty.")
 
+    def list_filled(self) -> None:
+        play_chime("db_read")
+        filled = [
+            (i + 1, item)
+            for i, item in enumerate(self.data)
+            if item and item.strip()
+        ]
+        if filled:
+            print(f"\n[*] Заполнено ячеек: {len(filled)}/{MAX_SLOTS}\n")
+            for num, text in filled:
+                print(f"[*][{num}]: {text}")
+        else:
+            play_chime("error")
+            print("\n[!] Список пуст.")
+
 
 def encrypt_text(text: str) -> str:
     encrypted: list[str] = []
@@ -148,9 +163,10 @@ def run_numbers() -> None:
         print("[*] 2. Search")
         print(f"[*] 3. Random number (1-{MAX_SLOTS})")
         print("[*] 4. Encryptor")
-        print("[*] 5. Назад в главное меню")
+        print("[*] 5. Показать список")
+        print("[*] 6. Назад в главное меню")
 
-        choice = input("[?] Выберите действие (1-5): ").strip()
+        choice = input("[?] Выберите действие (1-6): ").strip()
 
         match choice:
             case "1":
@@ -190,6 +206,13 @@ def run_numbers() -> None:
                 pause()
 
             case "5":
+                play_chime("click")
+                clear_console()
+                print("[<3] N XD450 // СПИСОК ЗАПИСЕЙ")
+                store.list_filled()
+                pause()
+
+            case "6":
                 play_chime("click")
                 return
 
