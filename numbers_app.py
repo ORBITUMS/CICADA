@@ -7,6 +7,7 @@ from ui import clear_console, pause
 RU_ALPHABET = "абвгдеёжзийклмнопрстуфхцчшщъыьэюя ,."
 EN_ALPHABET = "abcdefghijklmnopqrstuvwxyz ,."
 RU_INDEX = {ch: idx for idx, ch in enumerate(RU_ALPHABET)}
+EN_INDEX = {ch: idx for idx, ch in enumerate(EN_ALPHABET)}
 
 
 class NumbersStore:
@@ -111,6 +112,35 @@ def encrypt_text(text: str) -> str:
     return "".join(encrypted)
 
 
+def decrypt_text(text: str) -> str:
+    decrypted: list[str] = []
+    step = 0
+    en_len = len(EN_ALPHABET)
+    ru_len = len(RU_ALPHABET)
+
+    for char in text:
+        en_idx = EN_INDEX.get(char.lower())
+        if en_idx is not None:
+            shift = 0 if step == 0 else (-step if step % 2 != 0 else step)
+            base_idx = (en_idx - shift) % en_len
+            alt_idx = base_idx + en_len
+
+            if alt_idx < ru_len:
+                c1 = RU_ALPHABET[base_idx]
+                c2 = RU_ALPHABET[alt_idx]
+                if char.isupper():
+                    c1, c2 = c1.upper(), c2.upper()
+                decrypted.append(f"[{c1}/{c2}]")
+            else:
+                new_char = RU_ALPHABET[base_idx]
+                decrypted.append(new_char.upper() if char.isupper() else new_char)
+            step += 1
+        else:
+            decrypted.append(char)
+
+    return "".join(decrypted)
+
+
 def _search_menu(store: NumbersStore) -> None:
     while True:
         clear_console()
@@ -138,6 +168,47 @@ def _search_menu(store: NumbersStore) -> None:
                 except ValueError:
                     play_chime("error")
                     print("[!] Ошибка значения 0-0")
+                pause()
+
+            case "3":
+                play_chime("click")
+                return
+
+            case _:
+                play_chime("error")
+                print("[!] Ошибка значения 0-0")
+                pause()
+
+
+def _encryptor_menu() -> None:
+    while True:
+        clear_console()
+        print("[<3] N XD450 // ENCRYPTOR")
+        print("\n[*] 1. Зашифровать")
+        print("[*] 2. Расшифровать")
+        print("[*] 3. Назад")
+
+        match input("[?] Выберите режим (1-3): ").strip():
+            case "1":
+                play_chime("click")
+                raw_text = input("[?] Введите текст на русском: ")
+                if raw_text:
+                    play_chime("db_read")
+                    print(f"\n[*] Зашифрованный текст: {encrypt_text(raw_text)}")
+                else:
+                    play_chime("error")
+                    print("[!] Ошибка: текст пуст.")
+                pause()
+
+            case "2":
+                play_chime("click")
+                cipher_text = input("[?] Введите зашифрованный текст: ")
+                if cipher_text:
+                    play_chime("db_read")
+                    print(f"\n[*] Расшифрованный текст: {decrypt_text(cipher_text)}")
+                else:
+                    play_chime("error")
+                    print("[!] Ошибка: текст пуст.")
                 pause()
 
             case "3":
@@ -196,14 +267,7 @@ def run_numbers() -> None:
 
             case "4":
                 play_chime("click")
-                raw_text = input("[?] Введите текст на русском: ")
-                if raw_text:
-                    play_chime("db_read")
-                    print(f"\n[*] Зашифрованный текст: {encrypt_text(raw_text)}")
-                else:
-                    play_chime("error")
-                    print("[!] Ошибка: текст пуст.")
-                pause()
+                _encryptor_menu()
 
             case "5":
                 play_chime("click")
